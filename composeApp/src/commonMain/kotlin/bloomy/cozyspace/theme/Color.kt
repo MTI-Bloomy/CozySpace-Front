@@ -7,6 +7,8 @@ val DarkGreen = Color(0xFF2E785A)
 val MidDarkGreen = Color(0xFF3B8362)
 val MidLightGreen = Color(0xFF549772)
 val LightGreen = Color(0xFF60A17A)
+val RewardBadgeGreen = Color(0xFF8BC34A)
+val RewardBadgeGreenHighlight = Color(0xFFB2FF59)
 
 // Drop shadow
 val ShadowColor = Color(0x40000000)
