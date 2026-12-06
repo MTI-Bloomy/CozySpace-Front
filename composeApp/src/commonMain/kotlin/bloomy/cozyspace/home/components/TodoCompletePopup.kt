@@ -37,6 +37,8 @@ import bloomy.cozyspace.theme.DarkGreen
 import bloomy.cozyspace.theme.WhiteBackground
 import bloomy.cozyspace.components.LabelButton
 import bloomy.cozyspace.home.components.utils.Placement
+import bloomy.cozyspace.domain.RoomType
+import bloomy.cozyspace.todoList.utils.toCategory
 import bloomy.cozyspace.todoList.utils.Frequency
 import bloomy.cozyspace.utils.CustomDialogBox
 import cozyspace.composeapp.generated.resources.Res
@@ -48,6 +50,7 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoCompletePopup(
+    roomType: RoomType,
     selectedPlacement: Placement,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit = onDismiss,
@@ -75,6 +78,15 @@ fun TodoCompletePopup(
                 color = DarkGreen,
                 fontWeight = FontWeight.Bold,
                 fontSize = 32.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text(
+                text = "Reward for ${roomType.toCategory().name}",
+                color = DarkGreen,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
