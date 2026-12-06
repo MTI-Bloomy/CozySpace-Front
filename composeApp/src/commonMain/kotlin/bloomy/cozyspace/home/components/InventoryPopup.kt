@@ -49,6 +49,9 @@ private enum class InventoryTab {
     MY_ROOM,
 }
 
+private fun String.toFurnitureDisplayName(): String =
+    substringAfterLast('/').substringBeforeLast('.')
+
 @Composable
 fun InventoryPopup(
     room: Room,
@@ -172,15 +175,15 @@ fun InventoryPopup(
                 ) {
                     LabelButton(
                         text = "Cancel",
-                        contentColor = WhiteBackground,
-                        backgroundColor = DarkGreen,
+                        contentColor = DarkGreen,
+                        backgroundColor = WhiteBackground,
                         modifier = Modifier.weight(1f),
                         onClick = { rewardToRemove = null },
                     )
                     LabelButton(
                         text = "Remove",
-                        contentColor = DarkGreen,
-                        backgroundColor = WhiteBackground,
+                        contentColor = WhiteBackground,
+                        backgroundColor = DarkGreen,
                         modifier = Modifier.weight(1f),
                         onClick = {
                             onRemoveItem(reward.id)
@@ -221,7 +224,7 @@ private fun FurnitureItem(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = reward.furnitureId,
+                text = reward.furnitureId.toFurnitureDisplayName(),
                 modifier = Modifier.weight(1f),
                 color = DarkGreen,
                 fontWeight = FontWeight.SemiBold,

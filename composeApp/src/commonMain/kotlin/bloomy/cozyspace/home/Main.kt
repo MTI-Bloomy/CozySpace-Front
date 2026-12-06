@@ -45,11 +45,13 @@ import bloomy.cozyspace.domain.House
 import bloomy.cozyspace.home.components.utils.toDisplayDate
 import bloomy.cozyspace.data.dto.ChooseRewardRequestDto
 import bloomy.cozyspace.domain.Todo
+import bloomy.cozyspace.home.components.HomeActionIcon
 import bloomy.cozyspace.home.components.RoomView
 import bloomy.cozyspace.home.components.InventoryPopup
 import bloomy.cozyspace.home.components.SavesPopup
 import bloomy.cozyspace.home.components.TodoCompletePopup
 import bloomy.cozyspace.home.components.utils.Placement
+import bloomy.cozyspace.home.components.utils.claimablePlacements
 import bloomy.cozyspace.store.HouseStore
 import bloomy.cozyspace.store.RewardStore
 import bloomy.cozyspace.store.RoomStore
@@ -66,6 +68,7 @@ import cozyspace.composeapp.generated.resources.featured_seasonal_and_gifts
 import cozyspace.composeapp.generated.resources.file_save_off
 import cozyspace.composeapp.generated.resources.logout
 import cozyspace.composeapp.generated.resources.save
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -115,6 +118,63 @@ fun HomeMain(stores: Stores, storages: Storages, isOnline: Boolean) {
 
     val currentRoomIndex = roomState.rooms.indexOfFirst { it.id == currentRoomId }
     val currentRoom = roomState.rooms.getOrNull(currentRoomIndex)
+    val placedRewardIds = roomState.rooms.flatMap { it.furniture }.toSet()
+    val inventoryCount = currentRoom?.let { room ->
+        (rewardState.rewards + rewardState.inventory)
+            .distinctBy { it.id }
+            .count { it.roomType == room.type && it.id !in placedRewardIds }
+    } ?: 0
+    val claimableTodosForCurrentRoom = currentRoom?.let { room ->
+        todoDoneState.todoDoneNotClaimed.filter {
+            it.type == room.type && it.type.claimablePlacements().isNotEmpty()
+        }
+    }.orEmpty()
+    val claimableRewardCount = claimableTodosForCurrentRoom.size
+    var previousInventoryCount by rememberSaveable { mutableIntStateOf(inventoryCount) }
+    var previousClaimableRewardCount by rememberSaveable {
+        mutableIntStateOf(claimableRewardCount)
+    }
+    var previousClaimableRoomType by rememberSaveable {
+        mutableStateOf(currentRoom?.type?.name)
+    }
+    var inventoryBlinking by remember { mutableStateOf(false) }
+    var rewardsBlinking by remember { mutableStateOf(false) }
+
+    LaunchedEffect(inventoryCount) {
+        val increased = inventoryCount > previousInventoryCount
+        previousInventoryCount = inventoryCount
+        if (increased) {
+            try {
+                repeat(2) {
+                    inventoryBlinking = true
+                    delay(150)
+                    inventoryBlinking = false
+                    delay(150)
+                }
+            } finally {
+                inventoryBlinking = false
+            }
+        }
+    }
+
+    LaunchedEffect(currentRoom?.type, claimableRewardCount) {
+        val roomTypeChanged = currentRoom?.type?.name != previousClaimableRoomType
+        val increased = claimableRewardCount > previousClaimableRewardCount
+        previousClaimableRewardCount = claimableRewardCount
+        previousClaimableRoomType = currentRoom?.type?.name
+        if (claimableRewardCount > 0 && (roomTypeChanged || increased)) {
+            try {
+                repeat(2) {
+                    rewardsBlinking = true
+                    delay(150)
+                    rewardsBlinking = false
+                    delay(150)
+                }
+            } finally {
+                rewardsBlinking = false
+            }
+        }
+    }
 
     fun goToRoom(offset: Int) {
         if (roomState.rooms.isEmpty() || currentRoomIndex == -1) return
@@ -191,26 +251,33 @@ fun HomeMain(stores: Stores, storages: Storages, isOnline: Boolean) {
                                     containerColor = DarkGreen,
                                 ),
                             ) {
-                                Icon(
+                                HomeActionIcon(
                                     painter = painterResource(Res.drawable.chair),
                                     contentDescription = "Inventory",
-                                    tint = WhiteBackground,
+                                    count = inventoryCount,
+                                    isBlinking = inventoryBlinking,
                                 )
                             }
 
-                            if (todoDoneState.todoDoneNotClaimed.isNotEmpty()) {
+                            if (claimableRewardCount > 0) {
                                 FilledIconButton(
                                     onClick = {
-                                        todoToClaim = todoDoneState.todoDoneNotClaimed.first()
+                                        val todo = claimableTodosForCurrentRoom.first()
+                                        val placements = todo.type.claimablePlacements()
+                                        todoToClaim = todo
+                                        selectedPlacement = selectedPlacement
+                                            .takeIf { it in placements }
+                                            ?: placements.first()
                                         showTodoCompletePopup = true
                                     },
                                     shape = RoundedCornerShape(12.dp),
                                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = DarkGreen)
                                 ) {
-                                    Icon(
+                                    HomeActionIcon(
                                         painter = painterResource(Res.drawable.featured_seasonal_and_gifts),
                                         contentDescription = "Get a reward",
-                                        tint = WhiteBackground,
+                                        count = claimableRewardCount,
+                                        isBlinking = rewardsBlinking,
                                     )
                                 }
                             }
@@ -406,22 +473,22 @@ fun HomeMain(stores: Stores, storages: Storages, isOnline: Boolean) {
     }
 
     if (showTodoCompletePopup) {
-        val todo = todoToClaim
-        val house = houseState.house
-
-        TodoCompletePopup(
-            selectedPlacement = selectedPlacement,
-            onPlacementSelected = { selectedPlacement = it },
-            onDismiss = {
-                showTodoCompletePopup = false
-            },
-            onConfirm = {
-                onTodoCompleted(
-                    todoDoneId = todo!!.id,
-                    placement = selectedPlacement.name,
-                )
-                showTodoCompletePopup = false
-            }
-        )
+        todoToClaim?.let { todo ->
+            TodoCompletePopup(
+                roomType = todo.type,
+                selectedPlacement = selectedPlacement,
+                onPlacementSelected = { selectedPlacement = it },
+                onDismiss = {
+                    showTodoCompletePopup = false
+                },
+                onConfirm = {
+                    onTodoCompleted(
+                        todoDoneId = todo.id,
+                        placement = selectedPlacement.name,
+                    )
+                    showTodoCompletePopup = false
+                }
+            )
+        }
     }
 }

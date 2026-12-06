@@ -82,8 +82,8 @@ fun TaskDetailsPopup(
             ) {
                 LabelButton(
                     text = "Cancel",
-                    contentColor = WhiteBackground,
-                    backgroundColor = DarkGreen,
+                    contentColor = DarkGreen,
+                    backgroundColor = WhiteBackground,
                     modifier = Modifier.weight(1f),
                     onClick = onDismiss,
                 )
@@ -92,8 +92,8 @@ fun TaskDetailsPopup(
 
                 LabelButton(
                     text = "Confirm",
-                    contentColor = DarkGreen,
-                    backgroundColor = WhiteBackground,
+                    contentColor = WhiteBackground,
+                    backgroundColor = DarkGreen,
                     modifier = Modifier
                         .weight(1f)
                         .alpha(if (isNameValid) 1f else 0.5f),

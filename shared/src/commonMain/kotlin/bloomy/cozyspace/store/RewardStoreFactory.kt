@@ -138,6 +138,21 @@ class RewardStoreFactory(
 
                                 publish(RewardStore.Label.RefreshTodoDoneNotClaimed)
                                 dispatch(Msg.ChooseRewardSuccess(reward))
+
+                                scope.launch {
+                                    try {
+                                        assetRepository?.getAsset(
+                                            reward.furnitureId,
+                                            reward.furnitureLink,
+                                        )
+                                    } catch (e: Exception) {
+                                        publish(
+                                            RewardStore.Label.ShowError(
+                                                e.message ?: "Impossible to download the reward's image.",
+                                            )
+                                        )
+                                    }
+                                }
                             }
 
                             is ApiResult.Error -> {
