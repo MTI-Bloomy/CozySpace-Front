@@ -51,8 +51,8 @@ fun TaskDeletePopup(
             ) {
                 LabelButton(
                     text = "Cancel",
-                    contentColor = WhiteBackground,
-                    backgroundColor = DarkGreen,
+                    contentColor = DarkGreen,
+                    backgroundColor = WhiteBackground,
                     modifier = Modifier.weight(1f),
                     onClick = onDismiss,
                 )
@@ -61,8 +61,8 @@ fun TaskDeletePopup(
 
                 LabelButton(
                     text = "Delete",
-                    contentColor = DarkGreen,
-                    backgroundColor = WhiteBackground,
+                    contentColor = WhiteBackground,
+                    backgroundColor = DarkGreen,
                     modifier = Modifier.weight(1f),
                     onClick = onConfirm,
                 )
