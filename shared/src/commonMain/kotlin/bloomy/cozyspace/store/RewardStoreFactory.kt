@@ -148,7 +148,7 @@ class RewardStoreFactory(
                                     } catch (e: Exception) {
                                         publish(
                                             RewardStore.Label.ShowError(
-                                                e.message ?: "Impossible de télécharger l'image de la récompense.",
+                                                e.message ?: "Impossible to download the reward's image.",
                                             )
                                         )
                                     }
