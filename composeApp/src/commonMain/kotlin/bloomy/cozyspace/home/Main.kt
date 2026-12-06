@@ -51,6 +51,7 @@ import bloomy.cozyspace.home.components.InventoryPopup
 import bloomy.cozyspace.home.components.SavesPopup
 import bloomy.cozyspace.home.components.TodoCompletePopup
 import bloomy.cozyspace.home.components.utils.Placement
+import bloomy.cozyspace.home.components.utils.claimablePlacements
 import bloomy.cozyspace.store.HouseStore
 import bloomy.cozyspace.store.RewardStore
 import bloomy.cozyspace.store.RoomStore
@@ -124,7 +125,9 @@ fun HomeMain(stores: Stores, storages: Storages, isOnline: Boolean) {
             .count { it.roomType == room.type && it.id !in placedRewardIds }
     } ?: 0
     val claimableTodosForCurrentRoom = currentRoom?.let { room ->
-        todoDoneState.todoDoneNotClaimed.filter { it.type == room.type }
+        todoDoneState.todoDoneNotClaimed.filter {
+            it.type == room.type && it.type.claimablePlacements().isNotEmpty()
+        }
     }.orEmpty()
     val claimableRewardCount = claimableTodosForCurrentRoom.size
     var previousInventoryCount by rememberSaveable { mutableIntStateOf(inventoryCount) }
@@ -259,7 +262,12 @@ fun HomeMain(stores: Stores, storages: Storages, isOnline: Boolean) {
                             if (claimableRewardCount > 0) {
                                 FilledIconButton(
                                     onClick = {
-                                        todoToClaim = claimableTodosForCurrentRoom.first()
+                                        val todo = claimableTodosForCurrentRoom.first()
+                                        val placements = todo.type.claimablePlacements()
+                                        todoToClaim = todo
+                                        selectedPlacement = selectedPlacement
+                                            .takeIf { it in placements }
+                                            ?: placements.first()
                                         showTodoCompletePopup = true
                                     },
                                     shape = RoundedCornerShape(12.dp),
