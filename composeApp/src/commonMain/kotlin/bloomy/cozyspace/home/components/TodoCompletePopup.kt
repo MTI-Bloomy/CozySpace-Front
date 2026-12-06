@@ -37,7 +37,10 @@ import bloomy.cozyspace.theme.DarkGreen
 import bloomy.cozyspace.theme.WhiteBackground
 import bloomy.cozyspace.components.LabelButton
 import bloomy.cozyspace.home.components.utils.Placement
+import bloomy.cozyspace.domain.RoomType
+import bloomy.cozyspace.todoList.utils.toCategory
 import bloomy.cozyspace.todoList.utils.Frequency
+import bloomy.cozyspace.home.components.utils.claimablePlacements
 import bloomy.cozyspace.utils.CustomDialogBox
 import cozyspace.composeapp.generated.resources.Res
 import cozyspace.composeapp.generated.resources.arrow_down
@@ -48,13 +51,18 @@ import org.jetbrains.compose.resources.painterResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoCompletePopup(
+    roomType: RoomType,
     selectedPlacement: Placement,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit = onDismiss,
     onPlacementSelected: (Placement) -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var currentPlacement by remember(selectedPlacement) { mutableStateOf(selectedPlacement) }
+    val availablePlacements = roomType.claimablePlacements()
+    if (availablePlacements.isEmpty()) return
+    var currentPlacement by remember(roomType, selectedPlacement) {
+        mutableStateOf(selectedPlacement.takeIf { it in availablePlacements } ?: availablePlacements.first())
+    }
 
     CustomDialogBox(onDismiss = onDismiss) {
         Column(
@@ -79,34 +87,45 @@ fun TodoCompletePopup(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            Text(
+                text = "Reward for ${roomType.toCategory().name}",
+                color = DarkGreen,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Spacer(modifier = Modifier.height(6.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Placement.entries.forEach { placement ->
-                    val isSelected = placement == currentPlacement
+            if (availablePlacements.size > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    availablePlacements.forEach { placement ->
+                        val isSelected = placement == currentPlacement
 
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (isSelected) DarkGreen else WhiteBackground.copy(alpha = 0.18f),
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable {
-                                currentPlacement = placement
-                                onPlacementSelected(placement)
-                            }
-                    ) {
-                        Text(
-                            text = placement.name,
-                            color = if (isSelected) WhiteBackground else DarkGreen,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 13.sp,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (isSelected) DarkGreen else WhiteBackground.copy(alpha = 0.18f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable {
+                                    currentPlacement = placement
+                                    onPlacementSelected(placement)
+                                }
+                        ) {
+                            Text(
+                                text = placement.name,
+                                color = if (isSelected) WhiteBackground else DarkGreen,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                fontSize = 13.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                            )
+                        }
                     }
                 }
             }
