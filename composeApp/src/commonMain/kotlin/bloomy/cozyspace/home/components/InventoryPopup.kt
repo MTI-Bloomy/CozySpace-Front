@@ -50,7 +50,7 @@ private enum class InventoryTab {
 }
 
 private fun String.toFurnitureDisplayName(): String =
-    substringAfterLast('/').substringBeforeLast('.')
+    substringAfterLast('/').substringBeforeLast('.').substringBeforeLast('_')
 
 @Composable
 fun InventoryPopup(
